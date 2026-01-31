@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react"
+import React, { useEffect, useState } from "react"
 import "./Weather.css"
 
 import search_icon from "../assets/search.png"
@@ -12,10 +12,10 @@ import humidity_icon from "../assets/humidity.png"
 
 const Weather = () => {
 
-  const inputRef = useRef(null)
-
+  const [city, setCity] = useState("")
   const [weatherData, setWeatherData] = useState(null)
   const [error, setError] = useState("")
+  const [currentTime, setCurrentTime] = useState(new Date())
 
   const allIcons = {
     "01d": clear_icon,
@@ -34,10 +34,10 @@ const Weather = () => {
     "13n": snow_icon,
   }
 
-  const search = async (city) => {
+  const search = async (cityName) => {
 
-    if (!city || !city.trim()) {
-      setError("Please enter a city name")
+    if (!cityName.trim()) {
+      setError("Enter city name")
       setWeatherData(null)
       return
     }
@@ -45,7 +45,7 @@ const Weather = () => {
     try {
       setError("")
 
-      const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${import.meta.env.VITE_APP_ID}`
+      const url = `https://api.openweathermap.org/data/2.5/weather?q=${cityName}&units=metric&appid=${import.meta.env.VITE_APP_ID}`
 
       const response = await fetch(url)
       const data = await response.json()
@@ -64,10 +64,14 @@ const Weather = () => {
         temperature: Math.floor(data.main.temp),
         location: data.name,
         icon: icon,
+        condition: data.weather[0].main,
+        iconCode: data.weather[0].icon
       })
 
-    } catch (error) {
-      setError("Failed to fetch weather data")
+      setCity("")
+
+    } catch {
+      setError("Failed to fetch data")
       setWeatherData(null)
     }
   }
@@ -76,54 +80,68 @@ const Weather = () => {
     search("London")
   }, [])
 
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(new Date())
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [])
+
+  const getTheme = () => {
+    if (!weatherData) return "default"
+
+    const isNight = weatherData.iconCode.includes("n")
+
+    if (weatherData.condition === "Thunderstorm") return "storm"
+    if (weatherData.condition === "Snow") return "snowy"
+    if (weatherData.condition === "Rain" || weatherData.condition === "Drizzle")
+      return isNight ? "rainy-night" : "rainy"
+    if (weatherData.condition === "Clouds")
+      return isNight ? "cloudy-night" : "cloudy"
+    if (weatherData.condition === "Clear")
+      return isNight ? "night" : "sunny"
+
+    return "default"
+  }
+
   return (
-    <div className="weather">
+    <div className={`weather ${getTheme()}`}>
 
       <div className="search-bar">
         <input
-          ref={inputRef}
           type="text"
           placeholder="Search city..."
+          value={city}
+          onChange={(e) => setCity(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              search(inputRef.current.value)
-            }
+            if (e.key === "Enter") search(city)
           }}
         />
 
         <img
           src={search_icon}
-          alt="search"
-          onClick={() => search(inputRef.current.value)}
+          alt=""
+          onClick={() => search(city)}
         />
       </div>
 
-      {error && (
-        <p style={{ color: "white", marginTop: "15px" }}>
-          {error}
-        </p>
-      )}
+      <div className="datetime">
+        <p className="time">{currentTime.toLocaleTimeString()}</p>
+        <p className="date">{currentTime.toDateString()}</p>
+      </div>
+
+      {error && <p className="error">{error}</p>}
 
       {weatherData && (
         <>
-          <img
-            src={weatherData.icon}
-            className="weather-icon"
-            alt="weather icon"
-          />
+          <img src={weatherData.icon} className="weather-icon" alt="" />
 
-          <p className="temperature">
-            {weatherData.temperature}°C
-          </p>
-
-          <p className="location">
-            {weatherData.location}
-          </p>
+          <p className="temperature">{weatherData.temperature}°C</p>
+          <p className="location">{weatherData.location}</p>
 
           <div className="weather-data">
-
             <div className="col">
-              <img src={humidity_icon} alt="humidity" />
+              <img src={humidity_icon} alt="" />
               <div>
                 <p>{weatherData.humidity}%</p>
                 <span>Humidity</span>
@@ -131,17 +149,15 @@ const Weather = () => {
             </div>
 
             <div className="col">
-              <img src={wind_icon} alt="wind speed" />
+              <img src={wind_icon} alt="" />
               <div>
                 <p>{weatherData.windSpeed} m/s</p>
                 <span>Wind Speed</span>
               </div>
             </div>
-
           </div>
         </>
       )}
-
     </div>
   )
 }

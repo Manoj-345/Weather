@@ -2,21 +2,61 @@
     place-self: center;
     padding: 50px 40px;
     border-radius: 15px;
-    background-image: linear-gradient(45deg, #2f4680, #500ae4);
     display: flex;
     flex-direction: column;
     align-items: center;
     width: 350px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.8s ease-in-out;
+    color: white;
 }
+
+/* THEMES */
+
+.weather.sunny{
+    background: linear-gradient(45deg, #f7971e, #ffd200);
+    box-shadow: 0 0 40px rgba(255,200,0,0.7);
+}
+
+.weather.night{
+    background: linear-gradient(45deg, #0f2027, #203a43, #2c5364);
+}
+
+.weather.cloudy{
+    background: linear-gradient(45deg, #757f9a, #d7dde8);
+}
+
+.weather.cloudy-night{
+    background: linear-gradient(45deg, #232526, #414345);
+}
+
+.weather.rainy{
+    background: linear-gradient(45deg, #4b79a1, #283e51);
+}
+
+.weather.rainy-night{
+    background: linear-gradient(45deg, #141e30, #243b55);
+}
+
+.weather.snowy{
+    background: linear-gradient(45deg, #e6dada, #274046);
+}
+
+.weather.storm{
+    background: linear-gradient(45deg, #141e30, #243b55);
+}
+
+/* SEARCH */
 
 .search-bar{
     display: flex;
-    justify-content: center;   /* THIS centers it */
+    justify-content: center;
     align-items: center;
     gap: 12px;
     width: 100%;
+    margin-bottom: 25px;
 }
-
 
 .search-bar input{
     flex: 1;
@@ -24,35 +64,46 @@
     border-radius: 40px;
     border: none;
     outline: none;
-    color: #626262;
-    background: #ebfffc;
-    font-size: 16px;
 }
 
 .search-bar img{
     width: 45px;
     padding: 12px;
     border-radius: 50%;
-    background: #ebfffc;
+    background: white;
     cursor: pointer;
 }
 
+/* TIME & DATE */
+
+.datetime{
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.time{
+    font-size: 18px;
+}
+
+.date{
+    font-size: 14px;
+}
+
+/* WEATHER INFO */
+
 .weather-icon{
     width: 100px;
-    margin: 30px 0;
+    margin: 20px 0;
 }
 
 .temperature{
-    color: #fff;
     font-size: 70px;
-    line-height: 1;
     margin: 0;
 }
 
 .location{
-    color: #fff;
     font-size: 35px;
-    margin-bottom: 30px;
+    margin-bottom: 20px;
 }
 
 .weather-data{
@@ -65,7 +116,6 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    color: #fff;
 }
 
 .weather-data .col img{
@@ -73,11 +123,70 @@
     filter: brightness(0) invert(1);
 }
 
-.weather-data p{
-    margin: 0;
-    font-size: 18px;
+/* RAIN */
+
+.rain{
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: repeating-linear-gradient(
+        transparent,
+        transparent 5px,
+        rgba(255,255,255,0.2) 6px
+    );
+    animation: rainFall 0.5s linear infinite;
 }
 
-.weather-data span{
-    font-size: 14px;
+@keyframes rainFall{
+    from { transform: translateY(-100%); }
+    to { transform: translateY(100%); }
+}
+
+/* SNOW */
+
+.snow{
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background-image: radial-gradient(white 2px, transparent 2px);
+    background-size: 20px 20px;
+    animation: snowFall 10s linear infinite;
+    opacity: 0.4;
+}
+
+@keyframes snowFall{
+    from { background-position: 0 0; }
+    to { background-position: 0 1000px; }
+}
+
+/* CLOUDS */
+
+.clouds{
+    position: absolute;
+    width: 200%;
+    height: 100%;
+    background: radial-gradient(circle at 20% 30%, white 20%, transparent 21%),
+                radial-gradient(circle at 60% 40%, white 25%, transparent 26%);
+    animation: moveClouds 40s linear infinite;
+    opacity: 0.2;
+}
+
+@keyframes moveClouds{
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+
+/* LIGHTNING */
+
+.lightning{
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    animation: flash 5s infinite;
+}
+
+@keyframes flash{
+    0%,95%,100% { background: transparent; }
+    96% { background: rgba(255,255,255,0.8); }
+    98% { background: rgba(255,255,255,0.6); }
 }
